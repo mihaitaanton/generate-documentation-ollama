@@ -1,0 +1,71 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 224 71% 4%; /* gray-900 */
+    --card: 0 0% 100%;
+    --card-foreground: 224 71% 4%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 224 71% 4%;
+    --primary: 221 83% 53%; /* blue-600 */
+    --primary-foreground: 0 0% 98%; /* gray-50 */
+    --secondary: 215 20% 65%; /* gray-500 */
+    --secondary-foreground: 0 0% 98%;
+    --muted: 215 20% 94%; /* gray-200 */
+    --muted-foreground: 220 9% 46%; /* gray-600 */
+    --accent: 215 20% 94%;
+    --accent-foreground: 224 71% 4%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 220 13% 91%; /* gray-200 */
+    --input: 220 13% 91%;
+    --ring: 221 83% 53%;
+    --radius: 0.5rem;
+
+    /* SmartDocs AI specific variables */
+    --smartdocs-background: var(--background);
+    --smartdocs-foreground: var(--foreground);
+    --smartdocs-border: var(--border);
+    --smartdocs-primary: var(--primary);
+  }
+
+  .dark {
+    --background: 224 71% 4%; /* gray-900 */
+    --foreground: 0 0% 98%; /* gray-50 */
+    --card: 224 71% 4%;
+    --card-foreground: 0 0% 98%;
+    --popover: 224 71% 4%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 217 91% 60%; /* blue-400 */
+    --primary-foreground: 224 71% 4%;
+    --secondary: 215 28% 17%; /* gray-700 */
+    --secondary-foreground: 0 0% 98%;
+    --muted: 215 28% 17%;
+    --muted-foreground: 215 20% 65%; /* gray-400 */
+    --accent: 215 28% 17%;
+    --accent-foreground: 0 0% 98%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 215 28% 17%; /* gray-700 */
+    --input: 215 28% 17%;
+    --ring: 217 91% 60%;
+
+    /* SmartDocs AI specific variables */
+    --smartdocs-background: var(--background);
+    --smartdocs-foreground: var(--foreground);
+    --smartdocs-border: var(--border);
+    --smartdocs-primary: var(--primary);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-smartdocs-background text-smartdocs-foreground;
+  }
+}

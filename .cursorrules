@@ -1,0 +1,475 @@
+# SmartDocs AI - Cursor Rules
+
+## Project Overview
+
+SmartDocs AI is an AI-powered documentation automation platform that uses conversational AI to generate, maintain, and export technical documentation. The platform supports local file uploads, GitHub/Bitbucket integration, and exports to Google Docs, Markdown, and downloadable formats.
+
+## Architecture Guidelines
+
+### Frontend Architecture (Next.js 14)
+
+- Use Next.js 14 with App Router
+- TypeScript for all components and utilities
+- Tailwind CSS + shadcn/ui for styling
+- Zustand for state management
+- Socket.io-client for real-time features
+- React Hook Form + Zod for form validation
+
+### Backend Architecture (Node.js)
+
+- Express.js/Fastify framework
+- TypeScript throughout
+- Socket.io for WebSocket connections
+- Bull/BullMQ for background jobs
+- Prisma as ORM
+- Zod for validation
+
+### File Structure Standards
+
+#### Frontend Structure
+
+```
+frontend/
+├── app/                      # Next.js 14 App Router
+│   ├── (auth)/              # Authentication routes
+│   ├── (dashboard)/         # Main application
+│   │   ├── chat/           # Chat interface
+│   │   ├── repositories/   # Repository management
+│   │   └── documentation/  # Doc viewer/editor
+│   ├── api/                # API routes
+│   └── layout.tsx          # Root layout
+├── components/
+│   ├── chat/               # Chat components
+│   ├── repository/         # Repository components
+│   └── documentation/      # Documentation components
+├── lib/                    # Utilities
+│   ├── api/               # API clients
+│   ├── hooks/             # Custom React hooks
+│   └── utils/             # Helper functions
+└── styles/                # Global styles
+```
+
+#### Backend Structure
+
+```
+backend/
+├── src/
+│   ├── api/               # API endpoints
+│   ├── services/          # Business logic
+│   │   ├── ai/          # AI integration
+│   │   ├── repository/   # Repository handlers
+│   │   ├── documentation/# Doc processing
+│   │   └── storage/      # Storage services
+│   ├── workers/           # Background jobs
+│   ├── webhooks/          # Webhook handlers
+│   └── config/            # Configuration
+└── tests/                 # Test files
+```
+
+## Coding Standards
+
+### TypeScript Guidelines
+
+- Use strict TypeScript configuration
+- Define interfaces for all API responses
+- Use type guards for runtime type checking
+- Prefer interfaces over types for object shapes
+- Use enums for constants, unions for variants
+
+### React/Next.js Guidelines
+
+- Use functional components with hooks
+- Implement proper error boundaries
+- Use React.memo for performance optimization
+- Follow Next.js 14 App Router conventions
+- Use server components where possible
+- Implement proper loading states
+
+### API Design Guidelines
+
+- RESTful API design principles
+- Consistent error response format
+- Proper HTTP status codes
+- API versioning strategysadasd
+- Rate limiting implementation
+- Comprehensive input validation
+
+### Database Guidelines
+
+- Use Prisma migrations for schema changes
+- Implement proper indexing strategies
+- Use transactions for multi-table operations
+- Implement soft deletes where appropriate
+- Use connection pooling
+
+## AI Integration Standards
+
+### OpenAI Integration
+
+- Implement proper prompt engineering
+- Use system messages for context
+- Implement retry logic with exponential backoff
+- Handle rate limits gracefully
+- Cache responses where appropriate
+- Validate AI responses before processing
+
+### Documentation Generation
+
+- Support multiple programming languages (JS, Python, Java, TypeScript)
+- Use AST parsing for code analysis
+- Implement template-based generation
+- Support multiple output formats
+- Maintain documentation versioning
+
+## Security Guidelines
+
+### Authentication & Authorization
+
+- Implement JWT-based authentication
+- Use secure session management
+- Implement role-based access control
+- Secure API endpoints with middleware
+- Use environment variables for secrets
+
+### Data Protection
+
+- Encrypt sensitive data at rest
+- Use HTTPS for all communications
+- Implement proper CORS policies
+- Sanitize user inputs
+- Implement rate limiting
+
+### File Upload Security
+
+- Validate file types and sizes
+- Scan uploaded files for malware
+- Store files in secure cloud storage
+- Implement proper access controls
+- Use signed URLs for file access
+
+## Performance Guidelines
+
+### Frontend Performance
+
+- Implement code splitting
+- Use Next.js Image optimization
+- Implement proper caching strategies
+- Optimize bundle size
+- Use React.lazy for dynamic imports
+
+### Backend Performance
+
+- Implement database query optimization
+- Use Redis for caching
+- Implement connection pooling
+- Use background jobs for heavy operations
+- Monitor and optimize API response times
+
+## Testing Standards
+
+### Unit Testing
+
+- Use Jest for unit tests
+- Maintain 80%+ code coverage
+- Test all business logic functions
+- Mock external dependencies
+- Use descriptive test names
+
+### Integration Testing
+
+- Test API endpoints
+- Test database operations
+- Test external service integrations
+- Use test databases
+- Implement proper test cleanup
+
+### E2E Testing
+
+- Use Playwright for E2E tests
+- Test critical user flows
+- Test cross-browser compatibility
+- Implement visual regression testing
+
+## Deployment Guidelines
+
+### Environment Management
+
+- Use environment-specific configurations
+- Implement proper secret management
+- Use feature flags for gradual rollouts
+- Implement blue-green deployments
+
+### CI/CD Pipeline
+
+- Automated testing on every commit
+- Automated deployment to staging
+- Manual approval for production
+- Automated rollback capabilities
+- Performance monitoring
+
+## Documentation Standards
+
+### Code Documentation
+
+- Use JSDoc for function documentation
+- Document complex business logic
+- Maintain README files for each module
+- Document API endpoints with OpenAPI/Swagger
+- Keep documentation up to date
+
+### User Documentation
+
+- Provide clear onboarding guides
+- Document all features and capabilities
+- Include troubleshooting guides
+- Maintain changelog
+- Provide API documentation
+
+## Error Handling
+
+### Frontend Error Handling
+
+- Implement global error boundaries
+- Provide user-friendly error messages
+- Log errors for debugging
+- Implement retry mechanisms
+- Handle network failures gracefully
+
+### Backend Error Handling
+
+- Use consistent error response format
+- Implement proper logging
+- Handle async operation failures
+- Implement circuit breakers for external services
+- Provide meaningful error messages
+
+## Monitoring & Observability
+
+### Application Monitoring
+
+- Implement comprehensive logging
+- Use structured logging format
+- Monitor application performance
+- Track user interactions
+- Implement alerting for critical issues
+
+### Infrastructure Monitoring
+
+- Monitor server resources
+- Track API response times
+- Monitor database performance
+- Implement uptime monitoring
+- Track cost and usage metrics
+
+## Development Workflow
+
+### Git Workflow
+
+- Use feature branches for development
+- Require pull request reviews
+- Use conventional commit messages
+- Maintain clean git history
+- Tag releases appropriately
+
+### Code Review Standards
+
+- Review for security vulnerabilities
+- Check for performance issues
+- Ensure proper error handling
+- Verify test coverage
+- Review documentation updates
+
+## Feature Development Guidelines
+
+### Chat Interface
+
+- Implement real-time messaging
+- Support markdown rendering
+- Handle long conversations
+- Implement message persistence
+- Support file attachments
+
+### Repository Integration
+
+- Support GitHub OAuth
+- Implement webhook handling
+- Support local file uploads
+- Handle repository permissions
+- Implement change detection
+
+### Documentation Export
+
+- Support multiple formats (Markdown, PDF, Google Docs)
+- Implement batch operations
+- Handle large document generation
+- Provide progress indicators
+- Support custom templates
+
+## AI/ML Guidelines
+
+### Prompt Engineering
+
+- Use clear, specific prompts
+- Implement few-shot learning
+- Handle context limitations
+- Implement prompt versioning
+- Test prompt effectiveness
+
+### Response Processing
+
+- Validate AI responses
+- Implement fallback strategies
+- Handle partial responses
+- Implement response caching
+- Monitor response quality
+
+## Compliance & Legal
+
+### Data Privacy
+
+- Implement GDPR compliance
+- Provide data export/deletion
+- Use data minimization principles
+- Implement proper consent management
+- Maintain audit logs
+
+### Terms of Service
+
+- Clear usage terms
+- Intellectual property protection
+- Liability limitations
+- Service level agreements
+- Privacy policy compliance
+
+## Performance Targets
+
+### Response Times
+
+- API responses: <200ms
+- Document generation: <30 seconds
+- File upload: <5 seconds
+- Chat responses: <2 seconds
+- Page load times: <3 seconds
+
+### Scalability Targets
+
+- Support 1000+ concurrent users
+- Handle 100MB+ file uploads
+- Process 1000+ repositories
+- Generate 100+ documents per hour
+- Maintain 99.9% uptime
+
+## Quality Assurance
+
+### Code Quality
+
+- Use ESLint and Prettier
+- Implement pre-commit hooks
+- Use TypeScript strict mode
+- Follow consistent naming conventions
+- Maintain clean code principles
+
+### User Experience
+
+- Implement responsive design
+- Ensure accessibility compliance
+- Provide clear navigation
+- Implement proper loading states
+- Handle edge cases gracefully
+
+## Future Considerations
+
+### Scalability Planning
+
+- Design for horizontal scaling
+- Implement microservices architecture
+- Use event-driven architecture
+- Plan for multi-region deployment
+- Consider serverless options
+
+### Technology Evolution
+
+- Stay updated with AI advancements
+- Monitor new frameworks and tools
+- Plan for technology migrations
+- Consider performance improvements
+- Evaluate new integration opportunities
+
+## Emergency Procedures
+
+### Incident Response
+
+- Define incident severity levels
+- Implement escalation procedures
+- Maintain runbooks for common issues
+- Establish communication protocols
+- Plan for disaster recovery
+
+### Rollback Procedures
+
+- Maintain deployment history
+- Implement quick rollback mechanisms
+- Test rollback procedures regularly
+- Document rollback steps
+- Monitor rollback effectiveness
+
+---
+
+## Quick Reference Commands
+
+### Development Setup
+
+```bash
+# Frontend
+npm install
+npm run dev
+
+# Backend
+npm install
+npm run dev
+
+# Database
+npx prisma migrate dev
+npx prisma generate
+```
+
+### Testing
+
+```bash
+# Unit tests
+npm run test
+
+# Integration tests
+npm run test:integration
+
+# E2E tests
+npm run test:e2e
+```
+
+### Deployment
+
+```bash
+# Build
+npm run build
+
+# Deploy to staging
+npm run deploy:staging
+
+# Deploy to production
+npm run deploy:prod
+```
+
+### Database
+
+```bash
+# Generate migration
+npx prisma migrate dev --name <migration-name>
+
+# Reset database
+npx prisma migrate reset
+
+# View database
+npx prisma studio
+```
+
+Remember: Always prioritize security, performance, and user experience in all development decisions. Follow the established patterns and maintain consistency across the codebase.

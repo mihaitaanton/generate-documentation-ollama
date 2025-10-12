@@ -1,0 +1,288 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// --- Auth & Users ---
+model User {
+  id               String                 @id @default(cuid())
+  email            String                 @unique
+  passwordHash     String
+  name             String?
+  avatarUrl        String?
+  role             String                 @default("user")
+  maxUploadSize    Int                    @default(10485760) // 10MB in bytes
+
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @updatedAt
+
+  sessions         Session[]
+  refreshTokens    RefreshToken[]
+  resetTokens      PasswordResetToken[]
+  notifications    Notification[]
+  files            File[]
+
+  @@map("users")
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  userAgent  String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+model RefreshToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  token      String   @unique
+  revoked    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([userId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id])
+  token      String   @unique
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+  used       Boolean  @default(false)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+// Repository model for storing code repositories
+model Repository {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  url         String?  // GitHub/Bitbucket URL
+  type        String   @default("github") // github, bitbucket, local
+  language    String?  // Primary programming language
+  size        Int?     // Repository size in bytes
+  lastSync    DateTime?
+  isActive    Boolean  @default(true)
+  status      String   @default("ready") // ready, scanning, processing, extracting, error
+  metadata    Json?    // Additional metadata including documentation types
+  
+  // Metadata
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Future: userId for when we add authentication
+  // userId      String?
+  // user        User?    @relation(fields: [userId], references: [id])
+  
+  // Relations
+  chats       Chat[]
+  pendingDocs PendingDocumentation[]
+  docs        Documentation[]
+  notifications Notification[]
+  files       File[]
+  
+  @@map("repositories")
+}
+
+// Chat model for storing chat conversations
+model Chat {
+  id           String    @id @default(cuid())
+  title        String?   // Optional chat title
+  repositoryId String?   // Optional repository context
+  isActive     Boolean   @default(true)
+  
+  // Metadata
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  
+  // Future: userId for when we add authentication
+  // userId       String?
+  // user         User?     @relation(fields: [userId], references: [id])
+  
+  // Relations
+  repository   Repository? @relation(fields: [repositoryId], references: [id])
+  messages     Message[]
+  notifications Notification[]
+  
+  @@map("chats")
+}
+
+// Message model for storing individual chat messages
+model Message {
+  id        String      @id @default(cuid())
+  chatId    String
+  content   String
+  role      MessageRole @default(USER)
+  
+  // Metadata
+  createdAt DateTime    @default(now())
+  
+  // Relations
+  chat      Chat        @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  
+  @@map("messages")
+}
+
+// Enum for message roles
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+// Future: User model for authentication
+// model User {
+//   id           String       @id @default(cuid())
+//   email        String       @unique
+//   name         String?
+//   createdAt    DateTime     @default(now())
+//   updatedAt    DateTime     @updatedAt
+//   
+//   // Relations
+//   repositories Repository[]
+//   chats        Chat[]
+//   
+//   @@map("users")
+// }
+
+model PendingDocumentation {
+  id            String   @id @default(cuid())
+  type          String   // e.g., 'API', 'README', etc.
+  status        String   @default("pending")
+  repositoryId  String
+  repository    Repository @relation(fields: [repositoryId], references: [id])
+
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@map("pending_documentation")
+}
+
+model Documentation {
+  id           String   @id @default(cuid())
+  type         String   // e.g., 'codebase', 'api', etc.
+  content      String
+  repositoryId String
+  repository   Repository @relation(fields: [repositoryId], references: [id])
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("documentation")
+}
+
+// Notification model for user notifications
+model Notification {
+  id          String            @id @default(cuid())
+  userId      String
+  user        User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  type        NotificationType
+  title       String
+  message     String
+  
+  // Optional references for different notification types
+  repositoryId String?
+  repository   Repository?       @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  documentId   String?           // Reference to Documentation
+  chatId       String?
+  chat         Chat?             @relation(fields: [chatId], references: [id], onDelete: Cascade)
+  
+  // Metadata
+  isRead      Boolean           @default(false)
+  actionUrl   String?           // Optional URL for notification action
+  metadata    Json?             // Additional metadata as JSON
+  
+  createdAt   DateTime          @default(now())
+  expiresAt   DateTime?         // Optional expiration for temporary notifications
+  
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+// File model for uploaded files
+model File {
+  id            String   @id @default(cuid())
+  originalName  String
+  filename      String
+  path          String
+  size          Int
+  mimetype      String
+  hash          String?  // File hash for duplicate detection
+  version       Int      @default(1) // File version number
+  
+  // Security
+  malwareStatus String   @default("pending") // pending, clean, infected, failed
+  malwareInfo   Json?    // Malware scan results
+  
+  // Metadata
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repositoryId  String?
+  repository    Repository? @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+  
+  // File relationships for versioning
+  parentFileId  String?  // Reference to previous version
+  parentFile    File?    @relation("FileVersions", fields: [parentFileId], references: [id])
+  versions      File[]   @relation("FileVersions")
+  
+  // Timestamps
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  expiresAt     DateTime? // Optional expiration for temporary files
+  
+  @@index([userId])
+  @@index([repositoryId])
+  @@index([hash])
+  @@index([malwareStatus])
+  @@map("files")
+}
+
+
+
+// Enum for notification types
+enum NotificationType {
+  DOCUMENT_GENERATION_STARTED
+  DOCUMENT_GENERATION_COMPLETED
+  DOCUMENT_GENERATION_FAILED
+  REPOSITORY_UPLOADED
+  REPOSITORY_SYNC_COMPLETED
+  REPOSITORY_SYNC_FAILED
+  REPOSITORY_QUARANTINED
+  EXPORT_COMPLETED
+  EXPORT_FAILED
+  PROFILE_UPDATED
+  PASSWORD_CHANGED
+  EMAIL_UPDATED
+  CHAT_MESSAGE_RECEIVED
+  SYSTEM_MAINTENANCE
+  ACCOUNT_SECURITY_ALERT
+  FILE_UPLOADED
+  FILE_SCAN_COMPLETED
+  FILE_SCAN_FAILED
+  FILE_CLEANUP_COMPLETED
+}

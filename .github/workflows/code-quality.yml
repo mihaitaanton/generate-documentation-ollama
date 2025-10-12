@@ -1,0 +1,154 @@
+name: Code Quality
+
+on:
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'frontend/**'
+      - 'backend/**'
+      - '.github/workflows/code-quality.yml'
+
+jobs:
+  code-quality:
+    name: Code Quality Check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      - name: Install Frontend Dependencies
+        working-directory: ./frontend
+        run: npm ci
+
+      - name: Install Backend Dependencies
+        working-directory: ./backend
+        run: npm ci
+
+      - name: Run Frontend Lint
+        id: frontend-lint
+        working-directory: ./frontend
+        run: |
+          echo "Running frontend lint..."
+          if npm run lint > frontend-lint.log 2>&1; then
+            echo "status=success" >> $GITHUB_OUTPUT
+            echo "Frontend lint passed ✅" > frontend-result.txt
+          else
+            echo "status=failure" >> $GITHUB_OUTPUT
+            echo "Frontend lint failed ❌" > frontend-result.txt
+            echo "" >> frontend-result.txt
+            echo "**Frontend Lint Errors:**" >> frontend-result.txt
+            echo '```' >> frontend-result.txt
+            cat frontend-lint.log >> frontend-result.txt
+            echo '```' >> frontend-result.txt
+          fi
+        continue-on-error: true
+
+      - name: Run Backend Lint
+        id: backend-lint
+        working-directory: ./backend
+        run: |
+          echo "Running backend lint..."
+          if npm run lint > backend-lint.log 2>&1; then
+            echo "status=success" >> $GITHUB_OUTPUT
+            echo "Backend lint passed ✅" > backend-result.txt
+          else
+            echo "status=failure" >> $GITHUB_OUTPUT
+            echo "Backend lint failed ❌" > backend-result.txt
+            echo "" >> backend-result.txt
+            echo "**Backend Lint Errors:**" >> backend-result.txt
+            echo '```' >> backend-result.txt
+            cat backend-lint.log >> backend-result.txt
+            echo '```' >> backend-result.txt
+          fi
+        continue-on-error: true
+
+      - name: Create PR Comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+
+            // Read results
+            let frontendResult = '';
+            let backendResult = '';
+
+            try {
+              frontendResult = fs.readFileSync('./frontend/frontend-result.txt', 'utf8');
+            } catch (e) {
+              frontendResult = 'Frontend check not run';
+            }
+
+            try {
+              backendResult = fs.readFileSync('./backend/backend-result.txt', 'utf8');
+            } catch (e) {
+              backendResult = 'Backend check not run';
+            }
+
+            const frontendStatus = '${{ steps.frontend-lint.outputs.status }}';
+            const backendStatus = '${{ steps.backend-lint.outputs.status }}';
+
+            const overallStatus = frontendStatus === 'success' && backendStatus === 'success' ? '✅ PASSED' : '❌ FAILED';
+
+            const comment = `## 🔍 Code Quality Check Results ${overallStatus}
+
+            ### Frontend Lint
+            ${frontendResult}
+
+            ### Backend Lint  
+            ${backendResult}
+
+            ---
+
+            ${frontendStatus === 'success' && backendStatus === 'success' 
+              ? '🎉 All code quality checks passed! Your code is ready for review.' 
+              : '⚠️ Please fix the linting issues above before merging.'}
+            `;
+
+            // Find existing comment
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+            });
+
+            const existingComment = comments.find(comment => 
+              comment.body.includes('🔍 Code Quality Check Results')
+            );
+
+            if (existingComment) {
+              // Update existing comment
+              await github.rest.issues.updateComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                comment_id: existingComment.id,
+                body: comment
+              });
+            } else {
+              // Create new comment
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: context.issue.number,
+                body: comment
+              });
+            }
+
+      - name: Fail if linting failed
+        run: |
+          if [ "${{ steps.frontend-lint.outputs.status }}" = "failure" ] || [ "${{ steps.backend-lint.outputs.status }}" = "failure" ]; then
+            echo "❌ Code quality checks failed"
+            exit 1
+          else
+            echo "✅ All code quality checks passed"
+          fi

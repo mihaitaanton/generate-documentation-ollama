@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "users" ADD COLUMN     "maxUploadSize" INTEGER NOT NULL DEFAULT 10485760;
